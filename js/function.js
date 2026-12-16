@@ -18,7 +18,7 @@ const setState = (patch) => {
   Object.assign(state, patch);
   render(); // status에 따라 로딩/카드/에러/빈 상태 중 하나만 그림
 };
-
+ 
 // repo 설명은 외부 데이터, HTML로 해석되지 않게 이스케이프
 const escapeHTML = (str = '') => {
   const escapeChars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -26,13 +26,15 @@ const escapeHTML = (str = '') => {
 };
 
 async function fetchRepos(username) {
-  const res = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=6`);
-  if (!res.ok) {
-    const error = new Error(ERROR_MESSAGES[res.status] ?? ERROR_MESSAGES.default);
-    error.status = res.status;
-    throw error;
+  try {
+    const res = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=6`);
+    if (!res.ok) {
+      throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+    }
+    return await res.json();
+  } catch (error) {
+    throw Object.assign(error, { message: getErrorMessage(error.status) });
   }
-  return res.json();
 }
 
 async function loadRepos() {
