@@ -138,5 +138,6 @@ themeToggleButton.addEventListener('click', () => {
 });
 
 // ---------- 초기 실행 ----------
+applyTheme(document.documentElement.dataset.theme); // head에서 정한 테마에 맞춰 버튼 모양만 반영
 handleScroll(); // 새로고침 시 스크롤 위치에 따라 nav/scroll-top 상태를 맞춤
 loadRepos();

@@ -6,6 +6,21 @@
   <title>서연우 | 자기소개</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="js/main.js" defer></script>
+  <script>
+  // 첫 화면이 그려지기 전에 테마를 정해서 깜빡임을 막는다 (키 'theme'은 main.js와 동일)
+  (() => {
+    let theme;
+    try {
+      theme = localStorage.getItem('theme');
+    } catch {
+      // 저장소를 쓸 수 없는 환경이면 시스템 설정을 따른다
+    }
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 </head>
 
 <body>
