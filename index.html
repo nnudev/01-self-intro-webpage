@@ -10,20 +10,103 @@
 
 <body>
   <header>
-    <nav>로고 / 메뉴(앵커 링크) / 다크모드 버튼 / 햄버거 버튼</nav>
+    <nav>
+      <a class="logo" href="#hero">서연우</a>
+
+      <ul id="menu" class="menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="다크 모드 전환">🌙</button>
+        <button id="hamburger" class="hamburger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">☰</button>
+      </div>
+    </nav>
   </header>
+
   <main>
-    <section id="hero">…</section>
-    <section id="about">…(지금 프로필 내용)</section>
-    <section id="skills">…(지금 관심사 태그를 활용)</section>
-    <section id="projects">…(GitHub API 카드가 들어갈 자리)</section>
-    <section id="contact">…(폼 + label for/id)</section>
+    <section id="hero">
+      <div class="container">
+        <p class="hero-hello">안녕하세요!</p>
+        <h1>저는 서연우입니다!</h1>
+        <p class="hero-role">주니어 AI 개발자</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn">프로젝트 보기</a>
+          <a href="#contact" class="btn btn-outline">연락처</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container about-grid">
+        <img class="avatar" src="images/00_profile.jpg" alt="서연우 프로필 사진" width="160" height="160" />
+        <div>
+          <h2>About</h2>
+          <p class="about-text1" style="text-align: center;">깔끔한 코드와 효율적인 개발을 지향하는 주니어 개발자 서연우입니다.</p>
+          <p class="about-text2" style="text-align: center;">새로운 기술을 배우고, 다양한 문제에 도전하며 성장하는 것을 즐깁니다.</p>
+          <p class="about-text3" style="text-align: center;">항상 더 나은 결과물을 도출해 내는 것을 목표로 하고 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="container">
+        <h2>Skills</h2>
+        <ul class="skills-list">
+          <li class="python"><img src="images/01_python_logo.png" alt="Python" width="100" height="100" />Python</li>
+          <li class="html"><img src="images/02_html_logo.png" alt="HTML" width="100" height="100" />HTML</li>
+          <li class="css"><img src="images/03_css_logo.png" alt="CSS" width="100" height="100" />CSS</li>
+          <li class="javascript"><img src="images/04_javascript_logo.png" alt="JavaScript" width="100" height="100" />JavaScript</li>
+          <li class="react"><img src="images/05_react_logo.png" alt="React" width="100" height="100" />React</li>
+          <li class="nodejs"><img src="images/06.node_logo.png" alt="Node.js" width="100" height="100" />Node.js</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="container">
+        <h2>Projects</h2>
+        <div id="projects-content" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2>Contact</h2>
+        <form id="contact-form" novalidate>
+          <div class="field">
+            <label for="name">이름</label>
+            <input id="name" name="name" type="text" autocomplete="name" />
+            <p class="error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" />
+            <p class="error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5"></textarea>
+            <p class="error" id="message-error"></p>
+          </div>
+          <button class="btn" type="submit">보내기</button>
+          <p class="form-success" id="form-success"></p>
+        </form>
+      </div>
+    </section>
   </main>
 
-    <footer>
-      &copy; 2026 서연우. All rights reserved.
-    </footer>
-  </main>
+<footer>
+    <p>&copy; 2026 서연우. All rights reserved.</p>
+    <p class="footer-links">
+      <a href="https://github.com/nnudev" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://instagram.com/yw_nunu" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </p>
+  </footer>
+
+  <button id="scroll-top" class="scroll-top" type="button" aria-label="맨 위로 이동">↑</button>
 </body>
-
 </html>
