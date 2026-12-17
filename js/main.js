@@ -3,6 +3,8 @@ const USERNAME = 'nnudev';
 const MAX_REPOS = 6;
 const NAV_SCROLL_OFFSET = 60; // nav에 scrolled 클래스가 붙는 스크롤 위치(px)
 const SCROLL_TOP_OFFSET = 300; // scroll-top 버튼이 나타나는 스크롤 위치(px)
+const THEME_STORAGE_KEY = 'theme';
+const THEMES = { LIGHT: 'light', DARK: 'dark' };
 
 const ERROR_STATUS = { LOADING: 'loading', ERROR: 'error', EMPTY: 'empty', SUCCESS: 'success' };
 const ERROR_MESSAGES = {
@@ -20,6 +22,7 @@ const navLinks = document.querySelectorAll('nav a');
 const hamburgerButton = document.querySelector('#hamburger');
 const scrollTopButton = document.querySelector('#scroll-top');
 const contentElement = document.querySelector('#projects-content');
+const themeToggleButton = document.querySelector('#theme-toggle');
 
 // ---------- 상태 ----------
 const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
@@ -112,6 +115,27 @@ hamburgerButton.addEventListener('click', () => {
 
 // 메뉴 링크를 누르면 모바일 메뉴를 닫는다
 navLinks.forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+
+// ---------- 다크 모드 ----------
+// 저장된 값이 있으면 그 값을, 없으면 시스템 설정을 따른다
+function getInitialTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === THEMES.LIGHT || savedTheme === THEMES.DARK) return savedTheme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? THEMES.DARK : THEMES.LIGHT;
+}
+
+function applyTheme(theme) {
+  const isDark = theme === THEMES.DARK;
+  document.documentElement.dataset.theme = theme;
+  themeToggleButton.textContent = isDark ? '☀️' : '🌙';
+  themeToggleButton.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+}
+
+themeToggleButton.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK;
+  applyTheme(nextTheme);
+  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+});
 
 // ---------- 초기 실행 ----------
 handleScroll(); // 새로고침 시 스크롤 위치에 따라 nav/scroll-top 상태를 맞춤
