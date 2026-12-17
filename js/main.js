@@ -1,7 +1,10 @@
+// ---------- 상수 / 설정 ----------
 const USERNAME = 'nnudev';
 const MAX_REPOS = 6;
-const ERROR_STATUS = { LOADING: 'loading', ERROR: 'error', EMPTY: 'empty', SUCCESS: 'success' };
+const NAV_SCROLL_OFFSET = 60; // nav에 scrolled 클래스가 붙는 스크롤 위치(px)
+const SCROLL_TOP_OFFSET = 300; // scroll-top 버튼이 나타나는 스크롤 위치(px)
 
+const ERROR_STATUS = { LOADING: 'loading', ERROR: 'error', EMPTY: 'empty', SUCCESS: 'success' };
 const ERROR_MESSAGES = {
   403: '요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.',
   404: 'GitHub 사용자를 찾을 수 없습니다.',
@@ -9,11 +12,17 @@ const ERROR_MESSAGES = {
   server: '서버에 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.',
   default: '프로젝트를 불러올 수 없습니다.',
 };
-
 const ESCAPE_CHARS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
-const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
+// ---------- DOM 선택 ----------
+const navElement = document.querySelector('nav');
+const navLinks = document.querySelectorAll('nav a');
+const hamburgerButton = document.querySelector('#hamburger');
+const scrollTopButton = document.querySelector('#scroll-top');
 const contentElement = document.querySelector('#projects-content');
+
+// ---------- 상태 ----------
+const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
 
 // ---------- 순수 헬퍼 ----------
 // status가 없는 에러(네트워크 단절 등)는 default 메시지로 처리
@@ -71,10 +80,39 @@ async function loadRepos() {
   }
 }
 
-// ---------- 이벤트 / 실행 ----------
+// ---------- Projects: 이벤트 ----------
 // 버튼은 render할 때마다 새로 만들어지니 부모에 이벤트를 건다 (이벤트 위임)
 contentElement.addEventListener('click', (e) => {
   if (e.target.closest('#retry-btn')) loadRepos();
 });
 
+// ---------- 스크롤 (네비 배경 / 스크롤 탑) ----------
+function handleScroll() {
+  const y = window.scrollY;
+  navElement.classList.toggle('scrolled', y > NAV_SCROLL_OFFSET);
+  scrollTopButton.classList.toggle('visible', y > SCROLL_TOP_OFFSET);
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth'});
+}
+
+window.addEventListener('scroll', handleScroll, { passive: true });
+scrollTopButton.addEventListener('click', scrollToTop);
+
+// ---------- 햄버거 메뉴 ----------
+function setMenuOpen(isOpen) {
+  navElement.classList.toggle('active', isOpen);
+  hamburgerButton.setAttribute('aria-expanded', String(isOpen));
+}
+
+hamburgerButton.addEventListener('click', () => {
+  setMenuOpen(!navElement.classList.contains('active'));
+});
+
+// 메뉴 링크를 누르면 모바일 메뉴를 닫는다
+navLinks.forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+
+// ---------- 초기 실행 ----------
+handleScroll(); // 새로고침 시 스크롤 위치에 따라 nav/scroll-top 상태를 맞춤
 loadRepos();
