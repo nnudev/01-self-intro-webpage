@@ -15,6 +15,8 @@ const ERROR_MESSAGES = {
   default: '프로젝트를 불러올 수 없습니다.',
 };
 const ESCAPE_CHARS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORM_SUCCESS_MESSAGE = '문의 내용이 제출되었습니다. 감사합니다!';
 
 // ---------- DOM 선택 ----------
 const navElement = document.querySelector('nav');
@@ -23,9 +25,16 @@ const hamburgerButton = document.querySelector('#hamburger');
 const scrollTopButton = document.querySelector('#scroll-top');
 const contentElement = document.querySelector('#projects-content');
 const themeToggleButton = document.querySelector('#theme-toggle');
+const contactForm = document.querySelector('#contact-form');
+const formSuccess = document.querySelector('#form-success');
 
 // ---------- 상태 ----------
 const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
+const formState = { 
+  errors: {name: '', email: '', message: '' },
+  hasSubmitted: false, // 제출을 한 번 시도한 뒤부터 입력 중 실시간 검증
+  isSuccess: false, // 제출 성공 여부
+};
 
 // ---------- 순수 헬퍼 ----------
 // status가 없는 에러(네트워크 단절 등)는 default 메시지로 처리
@@ -43,6 +52,18 @@ const renderCard = ({ name, description, stargazers_count, language, html_url })
     <p class="meta">${escapeHTML(language ?? '-')} | ⭐ ${stargazers_count}</p>
   </article>
 `;
+
+// 에러가 없으면 빈 문자열 반환
+const VALIDATORS = {
+  name: (value) => value.trim() ? '' : '이름을 입력해 주세요.',
+  email: (value) => {
+    if (!value.trim()) return '이메일을 입력해 주세요.';
+    return EMAIL_PATTERN.test(value) ? '' : '유효한 이메일 주소를 입력해 주세요.';
+  },
+  message: (value) => value.trim() ? '' : '메시지를 입력해 주세요.',
+};
+
+const FORM_FIELDS = Object.keys(VALIDATORS);
 
 // ---------- 상태 → 화면 ----------
 const views = {
@@ -136,6 +157,49 @@ themeToggleButton.addEventListener('click', () => {
   applyTheme(nextTheme);
   localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
 });
+
+// ---------- 문의 폼 ----------
+const validateField = (field) => VALIDATORS[field](contactForm.elements[field].value.trim());
+
+function renderForm() {
+  const { errors, isSuccess } = formState;
+  FORM_FIELDS.forEach((field) => {
+    document.querySelector(`#${field}-error`).textContent = errors[field];
+    contactForm.elements[field].setAttribute('aria-invalid', String(Boolean(errors[field])? 'true' : 'false'));
+  });
+  formSuccess.textContent = isSuccess ? FORM_SUCCESS_MESSAGE : '';
+}
+function setFormState(patch) {
+  Object.assign(formState, patch);
+  renderForm();
+}
+
+function handleFormInput({ target }) {
+  const { name: field } = target;
+  if (!FORM_FIELDS.includes(field)) return;
+
+const errors = formState.hasSubmitted
+  ? { ...formState.errors, [field]: validateField(field) }
+  : formState.errors;
+setFormState({ errors, isSuccess: false });
+
+function handleFormSubmit(e) {
+  e.preventDefault();
+
+  const errors = Object.fromEntries(FORM_FIELDS.map((field) => [field, validateField(field)]));
+
+  if (firstInvalidField) {
+    setFormState({ errors, hasSubmitted: true, isSuccess: false });
+    contactForm.elements[firstInvalidField].focus();
+    return;
+  }
+
+  contactForm.reset();
+  setFormState({ errors, hasSubmitted: true, isSuccess: true });
+}}
+
+contactForm.addEventListener('input', handleFormInput);
+contactForm.addEventListener('submit', handleFormSubmit);
 
 // ---------- 초기 실행 ----------
 applyTheme(document.documentElement.dataset.theme); // head에서 정한 테마에 맞춰 버튼 모양만 반영
