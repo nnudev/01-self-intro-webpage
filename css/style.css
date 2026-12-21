@@ -170,18 +170,13 @@ nav.active .menu { display: flex; }
 
 .hamburger {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
   padding: 10px;
   border: none;
   background: transparent;
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-}
-
-.hamburger span {
-  width: 22px;
-  height: 2px;
-  background-color: var(--text);
 }
 
 /* ---------- Hero ---------- */
@@ -420,9 +415,7 @@ footer {
 
   .about-grid {
     grid-template-columns: auto 1fr;
-    justify-items: start;
     align-items: center;
-    text-align: left;
   }
 }
 

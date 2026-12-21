@@ -16,12 +16,11 @@ const ERROR_MESSAGES = {
 };
 const ESCAPE_CHARS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FORM_SUCCESS_MESSAGE = '문의 내용이 제출되었습니다. 감사합니다!';
 const EMAILJS_ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
 const EMAILJS = {
-  service_id: 'service_eru8vql',
-  template_id: 'template_8m2xv8t',
-  public_key: 'v1Bd0DQReCtKAZbcz',
+  serviceId: 'service_eru8vql',
+  templateId: 'template_8m2xv8t',
+  publicKey: 'v1Bd0DQReCtKAZbcz',
 };
 const FORM_STATUS = { IDLE: 'idle', SENDING: 'sending', SUCCESS: 'success', ERROR: 'error' };
 const FORM_STATUS_MESSAGES = {
@@ -38,13 +37,14 @@ const scrollTopButton = document.querySelector('#scroll-top');
 const contentElement = document.querySelector('#projects-content');
 const themeToggleButton = document.querySelector('#theme-toggle');
 const contactForm = document.querySelector('#contact-form');
-const formSuccess = document.querySelector('#form-success');
+const submitButton = document.querySelector('#contact-form button[type="submit"]');
+const formStatus = document.querySelector('#form-status');
 const revealTargets = document.querySelectorAll('.reveal');
 
 // ---------- 상태 ----------
 const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
-const formState = { 
-  errors: {name: '', email: '', message: '' },
+const formState = {
+  errors: { name: '', email: '', message: '' },
   hasSubmitted: false, // 제출을 한 번 시도한 뒤부터 입력 중 실시간 검증
   status: FORM_STATUS.IDLE,
 };
@@ -68,12 +68,12 @@ const renderCard = ({ name, description, stargazers_count, language, html_url })
 
 // 에러가 없으면 빈 문자열 반환
 const VALIDATORS = {
-  name: (value) => value.trim() ? '' : '이름을 입력해 주세요.',
+  name: (value) => (value ? '' : '이름을 입력해 주세요.'),
   email: (value) => {
-    if (!value.trim()) return '이메일을 입력해 주세요.';
+    if (!value) return '이메일을 입력해 주세요.';
     return EMAIL_PATTERN.test(value) ? '' : '유효한 이메일 주소를 입력해 주세요.';
   },
-  message: (value) => value.trim() ? '' : '메시지를 입력해 주세요.',
+  message: (value) => (value ? '' : '메시지를 입력해 주세요.'),
 };
 
 const FORM_FIELDS = Object.keys(VALIDATORS);
@@ -131,7 +131,7 @@ function handleScroll() {
 }
 
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth'});
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.addEventListener('scroll', handleScroll, { passive: true });
@@ -163,13 +163,6 @@ const revealObserver = new IntersectionObserver(revealOnScroll, { threshold: REV
 revealTargets.forEach((target) => revealObserver.observe(target));
 
 // ---------- 다크 모드 ----------
-// 저장된 값이 있으면 그 값을, 없으면 시스템 설정을 따른다
-function getInitialTheme() {
-  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-  if (savedTheme === THEMES.LIGHT || savedTheme === THEMES.DARK) return savedTheme;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? THEMES.DARK : THEMES.LIGHT;
-}
-
 function applyTheme(theme) {
   const isDark = theme === THEMES.DARK;
   document.documentElement.dataset.theme = theme;
@@ -180,7 +173,11 @@ function applyTheme(theme) {
 themeToggleButton.addEventListener('click', () => {
   const nextTheme = document.documentElement.dataset.theme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK;
   applyTheme(nextTheme);
-  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // localStorage가 막혀 있으면 그냥 넘어감
+  }
 });
 
 // ---------- 문의 폼 ----------
@@ -255,6 +252,8 @@ async function handleFormSubmit(e) {
     setFormState({ status: FORM_STATUS.ERROR }); // 입력값은 남겨 두어 다시 보낼 수 있게 함
   }
 }
+contactForm.addEventListener('input', handleFormInput);
+contactForm.addEventListener('submit', handleFormSubmit);
 
 // ---------- 초기 실행 ----------
 applyTheme(document.documentElement.dataset.theme); // head에서 정한 테마에 맞춰 버튼 모양만 반영
