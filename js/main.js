@@ -28,6 +28,8 @@ const FORM_STATUS_MESSAGES = {
   [FORM_STATUS.ERROR]: '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
 };
 const REVEAL_THRESHOLD = 0.2; // 화면에 20% 이상 보이면 reveal
+const LANGUAGE_ALL = 'all'; // 언어 필터링에서 전체를 의미
+const TYPING_SPEED_MS = 120; // 글자 하나가 나타나는 간격(ms)
 
 // ---------- DOM 선택 ----------
 const navElement = document.querySelector('nav');
@@ -40,9 +42,10 @@ const contactForm = document.querySelector('#contact-form');
 const submitButton = document.querySelector('#contact-form button[type="submit"]');
 const formStatus = document.querySelector('#form-status');
 const revealTargets = document.querySelectorAll('.reveal');
+const typingTextElement = document.querySelector('#typing-text');
 
 // ---------- 상태 ----------
-const state = { status: ERROR_STATUS.LOADING, repos: [], errorMessage: '' };
+const state = { status: ERROR_STATUS.LOADING, repos: [], selectedLanguage: LANGUAGE_ALL, errorMessage: '' };
 const formState = {
   errors: { name: '', email: '', message: '' },
   hasSubmitted: false, // 제출을 한 번 시도한 뒤부터 입력 중 실시간 검증
@@ -66,6 +69,24 @@ const renderCard = ({ name, description, stargazers_count, language, html_url })
   </article>
 `;
 
+// 저장소에 실제로 쓰인 언어 목록 (중복과 빈 값 제거)
+const getLanguages = (repos) => [...new Set(repos.map(({ language }) => language).filter(Boolean))];
+
+// 선택된 언어로 걸러 낸 뒤 MAX_REPOS개까지만 보여 준다
+const getVisibleRepos = ({ repos, selectedLanguage }) =>
+  repos
+    .filter(({ language }) => selectedLanguage === LANGUAGE_ALL || language === selectedLanguage)
+    .slice(0, MAX_REPOS);
+
+const renderFilters = ({ repos, selectedLanguage }) =>
+  [LANGUAGE_ALL, ...getLanguages(repos)]
+    .map((language) => `
+      <button type="button" class="filter-btn${language === selectedLanguage ? ' active' : ''}"
+        data-language="${escapeHTML(language)}" aria-pressed="${language === selectedLanguage}">
+        ${language === LANGUAGE_ALL ? '전체' : escapeHTML(language)}
+      </button>`)
+    .join('');
+
 // 에러가 없으면 빈 문자열 반환
 const VALIDATORS = {
   name: (value) => (value ? '' : '이름을 입력해 주세요.'),
@@ -81,7 +102,9 @@ const FORM_FIELDS = Object.keys(VALIDATORS);
 // ---------- 상태 → 화면 ----------
 const views = {
   [ERROR_STATUS.LOADING]: () => `<p class="state-msg">로딩 중...</p>`,
-  [ERROR_STATUS.SUCCESS]: ({ repos }) => `<div class="projects">${repos.map(renderCard).join('')}</div>`,
+  [ERROR_STATUS.SUCCESS]: (state) => `
+  <div class="filters" role="group" aria-label="언어별 필터">${renderFilters(state)}</div>
+  <div class="projects">${getVisibleRepos(state).map(renderCard).join('')}</div>`,
   [ERROR_STATUS.ERROR]: ({ errorMessage }) => `
     <p class="state-msg">${errorMessage}</p>
     <button id="retry-btn" type="button">다시 시도</button>`,
@@ -104,14 +127,14 @@ async function fetchRepos(username) {
     throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
   }
   const repos = await res.json();
-  return repos.filter(({ fork }) => !fork).slice(0, MAX_REPOS); // fork된 repo는 제외
+  return repos.filter(({ fork }) => !fork); // fork된 repo는 제외
 }
 
 async function loadRepos() {
   setState({ status: ERROR_STATUS.LOADING });
   try {
     const repos = await fetchRepos(USERNAME);
-    setState({ repos, status: repos.length ? ERROR_STATUS.SUCCESS : ERROR_STATUS.EMPTY });
+    setState({ repos, selectedLanguage: LANGUAGE_ALL, status: repos.length ? ERROR_STATUS.SUCCESS : ERROR_STATUS.EMPTY });
   } catch (error) {
     setState({ status: ERROR_STATUS.ERROR, errorMessage: getErrorMessage(error.status) });
   }
@@ -121,6 +144,12 @@ async function loadRepos() {
 // 버튼은 render할 때마다 새로 만들어지니 부모에 이벤트를 건다 (이벤트 위임)
 contentElement.addEventListener('click', (e) => {
   if (e.target.closest('#retry-btn')) loadRepos();
+
+  const filterButton = e.target.closest('.filter-btn');
+  if (filterButton) {
+    setState({ selectedLanguage: filterButton.dataset.language });
+    contentElement.querySelector('.filter-btn.active')?.focus(); // 다시 그려지며 사라진 포커스를 복원
+  }
 });
 
 // ---------- 스크롤 (네비 배경 / 스크롤 탑) ----------
@@ -161,6 +190,25 @@ function revealOnScroll(entries, observer) {
 
 const revealObserver = new IntersectionObserver(revealOnScroll, { threshold: REVEAL_THRESHOLD });
 revealTargets.forEach((target) => revealObserver.observe(target));
+
+// ---------- 타이핑 효과 ----------
+function startTyping() {
+  const text = typingTextElement.dataset.text;
+  typingTextElement.parentElement.setAttribute('aria-label', text);
+
+  // 움직임을 줄이도록 설정한 사용자에게는 바로 완성된 문장을 보여 준다
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    typingTextElement.textContent = text;
+    return;
+  }
+
+  let index = 0;
+  const timerId = setInterval(() => {
+    index += 1;
+    typingTextElement.textContent = text.slice(0, index);
+    if (index === text.length) clearInterval(timerId);
+  }, TYPING_SPEED_MS);
+}
 
 // ---------- 다크 모드 ----------
 function applyTheme(theme) {
@@ -258,4 +306,5 @@ contactForm.addEventListener('submit', handleFormSubmit);
 // ---------- 초기 실행 ----------
 applyTheme(document.documentElement.dataset.theme); // head에서 정한 테마에 맞춰 버튼 모양만 반영
 handleScroll(); // 새로고침 시 스크롤 위치에 따라 nav/scroll-top 상태를 맞춤
+startTyping();
 loadRepos();

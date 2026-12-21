@@ -56,7 +56,8 @@ body {
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 h1 { font-size: 2rem; }
-h2 { font-size: 1.5rem; margin-bottom: var(--space-md); }
+h2 { font-size: 1.5rem; margin-bottom: var(--space-md); text-align: center; }
+form { max-width: 560px; margin: 0 auto; }
 
 .container {
   max-width: 1100px;
@@ -219,6 +220,20 @@ nav.active .menu { display: flex; }
   background-color: var(--border);
 }
 
+.typing-caret {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-left: 4px;
+  background-color: var(--primary);
+  vertical-align: -0.1em;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
 /* ---------- Skills (Flexbox) ---------- */
 .skills-list {
   display: flex;
@@ -275,8 +290,39 @@ nav.active .menu { display: flex; }
   color: var(--muted);
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.filter-btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-btn.active {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
 #projects-content { text-align: center; }
-#projects-content .projects { text-align: left; }
+#projects-content .projects { text-align: center; }
 
 /* ---------- Contact ---------- */
 form { max-width: 560px; }
@@ -393,6 +439,7 @@ footer {
     transform: none;
     transition: none;
   }
+  .typing-caret { display: none; }
 }
 
 /* ---------- 반응형: 태블릿 (768px~) ---------- */
