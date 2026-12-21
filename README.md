@@ -1,2 +1,77 @@
 # 01-self-intro-webpage
-순수 HTML, CSS, JavaScript를 활용하여 제작한 반응형 자기소개 웹 페이지
+
+순수 HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹 페이지입니다.
+외부 라이브러리 없이 "사용자 이벤트 → 상태 변경 → 화면 업데이트" 흐름을 직접 구현했습니다.
+
+- 배포 URL: <https://nnudev.github.io/01-self-intro-webpage/>
+- 저장소: <https://github.com/nnudev/01-self-intro-webpage>
+
+## 스크린샷
+
+| 데스크톱 | 모바일 | 다크 모드 |
+|---|---|---|
+| ![데스크톱 화면](screenshots/01_desktop.png) | ![모바일 화면](screenshots/02_mobile.png) | ![다크 모드 화면](screenshots/03_dark.png) |
+
+## 사용 기술
+
+- HTML5 (시맨틱 마크업), CSS3 (변수, Flexbox, Grid, 미디어 쿼리), JavaScript ES6+
+- 외부 API: GitHub REST API, EmailJS REST API
+- 개발 환경: VS Code + Live Server, 배포: GitHub Pages
+- 외부 라이브러리와 프레임워크는 사용하지 않았습니다.
+
+## 주요 기능
+
+- **반응형 레이아웃**: 모바일 퍼스트, 768px(태블릿), 1024px(데스크톱) 브레이크포인트
+- **내비게이션**: 햄버거 메뉴 토글, 부드러운 스크롤, 스크롤 시 배경 변경
+- **다크 모드**: 토글 버튼, `localStorage` 저장, 첫 방문 시 시스템 설정(`prefers-color-scheme`) 감지
+- **스크롤 애니메이션**: Intersection Observer로 섹션이 보일 때 나타남
+- **GitHub 프로젝트 카드**: 내 저장소(포크 제외, 최근 업데이트 순 최대 6개)를 동적으로 렌더링
+  - 로딩 / 성공 / 에러(재시도 버튼) / 빈 상태 UI
+- **문의 폼**: 필수값, 이메일 형식 검증, 필드별 에러 메시지, EmailJS로 실제 전송
+- **접근성**: `aria-*` 속성, `label`-`for` 연결, 이미지 `alt`, `prefers-reduced-motion` 대응
+
+## 기준값 (과제에서 자유 변경 가능한 값)
+
+| 항목 | 값 | 위치 |
+|---|---|---|
+| 내비게이션 배경 변경 | 스크롤 60px 이상 | `NAV_SCROLL_OFFSET` |
+| 스크롤 탑 버튼 표시 | 스크롤 300px 이상 | `SCROLL_TOP_OFFSET` |
+| 스크롤 애니메이션 임계값 | `threshold` 0.2 (20% 노출) | `REVEAL_THRESHOLD` |
+
+## "이벤트 → 상태 → 렌더링" 흐름
+
+1. **GitHub API**: 페이지 로드 또는 재시도 클릭 → `state.status` 변경(`loading`/`success`/`error`/`empty`) → `render()`가 `views[status]`를 골라 화면 갱신
+2. **다크 모드**: 토글 클릭 → `data-theme` 속성 변경 → CSS 변수가 바뀌어 전체 스타일 전환, 선택값은 `localStorage`에 저장
+3. **폼 검증**: 입력/제출 → `formState.errors` 변경 → 에러 메시지 표시/숨김
+4. **폼 전송**: 제출 → `formState.status` 변경(`sending`/`success`/`error`) → 버튼과 안내 문구 갱신
+
+## 폴더 구조
+
+```
+01-self-intro-webpage/
+├── index.html
+├── css/style.css
+├── js/main.js
+├── images/
+├── screenshots/
+└── README.md
+```
+
+## 구현하며 정리한 개념
+
+- **시맨틱 태그**: `header`/`nav`/`main`/`section`/`footer`로 문서의 역할을 드러내 스크린 리더와 검색 엔진이 구조를 이해하게 했습니다. <내가 구조를 설계한 기준을 한두 줄로 적기>
+- **Flexbox vs Grid**: 한 방향 나열(내비게이션, 스킬 아이콘)은 Flexbox, 행과 열이 있는 격자(프로젝트 카드, `auto-fit`/`minmax`)는 Grid를 사용했습니다.
+- **DOM과 이벤트**: `querySelector`로 요소를 선택하고 `addEventListener`로 연결합니다. 동적으로 다시 그려지는 재시도 버튼은 부모에 이벤트 위임을 사용했습니다.
+- **비동기 처리**: `fetch`와 `async/await`, `try/catch`로 로딩/성공/실패를 상태로 관리합니다.
+
+## 알아 둘 점
+
+- GitHub API는 인증 없이 시간당 60회로 제한됩니다. 짧은 시간에 반복 새로고침하면 403이 발생하며, 이 경우 에러 UI가 표시됩니다.
+- 문의 폼은 EmailJS(무료 플랜, 월 200건)로 전송되며, 제출 내용은 EmailJS와 연결된 메일 서비스를 거칩니다. 공개 키는 브라우저에서 쓰도록 설계된 값이라 코드에 포함되어 있습니다. 스팸 방지를 위해 숨김 입력(허니팟)을 사용했습니다.
+
+## 보너스 과제 현황
+
+- [x] 시스템 다크 모드 감지
+- [x] 폼 실제 전송 (EmailJS)
+- [x] 프로젝트 언어별 필터링
+- [x] Hero 타이핑 효과
