@@ -7,8 +7,7 @@
   --primary: #4f46e5;
   --primary-contrast: #ffffff;
   --border: #e5e7eb;
-  --tag-bg: #eef2ff;
-  --tag-text: #3730a3;
+  --hover-bg: #eef2ff;
   --error: #dc2626;
   --shadow: rgba(0, 0, 0, 0.06);
 
@@ -29,8 +28,7 @@
   --primary: #818cf8;
   --primary-contrast: #0f172a;
   --border: #334155;
-  --tag-bg: #312e81;
-  --tag-text: #c7d2fe;
+  --hover-bg: #312e81;
   --error: #f87171;
   --shadow: rgba(0, 0, 0, 0.4);
 }
@@ -96,6 +94,13 @@ main > section {
   color: var(--primary);
 }
 
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .icon-btn {
   width: 40px;
   height: 40px;
@@ -107,7 +112,7 @@ main > section {
   transition: background-color 0.2s;
 }
 
-.icon-btn:hover { background-color: var(--tag-bg); }
+.icon-btn:hover { background-color: var(--hover-bg); }
 
 /* ---------- 네비게이션 (Flexbox) ---------- */
 nav {
@@ -189,7 +194,12 @@ nav.active .menu { display: flex; }
 }
 
 .hero-hello { color: var(--muted); }
-.hero-role { color: var(--primary); font-weight: 600; margin: var(--space-sm) 0 var(--space-lg); }
+
+.hero-role {
+  margin: var(--space-sm) 0 var(--space-lg);
+  color: var(--primary);
+  font-weight: 600;
+}
 
 .hero-actions {
   display: flex;
@@ -214,46 +224,29 @@ nav.active .menu { display: flex; }
   background-color: var(--border);
 }
 
-/* ---------- Skills ---------- */
+/* ---------- Skills (Flexbox) ---------- */
 .skills-list {
   display: flex;
-  flex-wrap: wrap;            /* 좁은 화면에서는 다음 줄로 넘김 */
-  gap: var(--space-lg);
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--space-lg);
 }
 
 .skills-list li {
   display: flex;
-  flex-direction: column;     /* 아이콘 위, 글자 아래 */
+  flex-direction: column;
   align-items: center;
   gap: var(--space-sm);
   font-weight: 600;
   transition: transform 0.2s;
 }
 
-.skills-list li:hover {
-  transform: translateY(-4px);
-}
+.skills-list li:hover { transform: translateY(-4px); }
 
 .skills-list img {
-  width: 64px;                /* HTML의 width="100"보다 CSS 값이 우선해요 */
+  width: 64px;
   height: 64px;
   object-fit: contain;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.tags li {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: var(--tag-bg);
-  color: var(--tag-text);
-  font-size: 0.9rem;
-  font-weight: 500;
 }
 
 /* ---------- Projects (Grid) ---------- */
@@ -310,8 +303,9 @@ textarea {
   background-color: var(--surface);
   color: var(--text);
   font: inherit;
-  resize: vertical;
 }
+
+textarea { resize: vertical; }
 
 input:focus,
 textarea:focus {
@@ -331,10 +325,18 @@ textarea[aria-invalid="true"] {
   font-size: 0.85rem;
 }
 
-.form-success {
+.form-status {
   margin-top: var(--space-md);
   color: var(--primary);
   font-weight: 600;
+}
+
+.form-status[data-state="error"] { color: var(--error); }
+
+/* 스팸 봇용 숨김 입력창 (사람 눈에는 보이지 않음) */
+.honeypot {
+  position: absolute;
+  left: -9999px;
 }
 
 /* ---------- Footer ---------- */
@@ -375,6 +377,29 @@ footer {
 
 .scroll-top:hover { transform: translateY(-3px); }
 
+/* ---------- 스크롤 애니메이션 ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* 움직임을 줄이도록 설정한 사용자는 애니메이션 없이 바로 보여 준다 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ---------- 반응형: 태블릿 (768px~) ---------- */
 @media (min-width: 768px) {
   h1 { font-size: 3rem; }
@@ -388,6 +413,7 @@ footer {
     display: flex;
     width: auto;
     flex-direction: row;
+    margin-right: var(--space-md);
     background: transparent;
     box-shadow: none;
   }
@@ -395,8 +421,8 @@ footer {
   .about-grid {
     grid-template-columns: auto 1fr;
     justify-items: start;
-    text-align: left;
     align-items: center;
+    text-align: left;
   }
 }
 

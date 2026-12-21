@@ -4,23 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>서연우 | 자기소개</title>
+
+  <script>
+    // 첫 화면이 그려지기 전에 테마를 정해서 깜빡임을 막는다 (키 'theme'은 main.js와 동일)
+    (() => {
+      let theme;
+      try {
+        theme = localStorage.getItem('theme');
+      } catch {
+        // 저장소를 쓸 수 없는 환경이면 시스템 설정을 따른다
+      }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+
   <link rel="stylesheet" href="css/style.css" />
   <script src="js/main.js" defer></script>
-  <script>
-  // 첫 화면이 그려지기 전에 테마를 정해서 깜빡임을 막는다 (키 'theme'은 main.js와 동일)
-  (() => {
-    let theme;
-    try {
-      theme = localStorage.getItem('theme');
-    } catch {
-      // 저장소를 쓸 수 없는 환경이면 시스템 설정을 따른다
-    }
-    if (theme !== 'light' && theme !== 'dark') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    document.documentElement.dataset.theme = theme;
-  })();
-</script>
 </head>
 
 <body>
@@ -56,8 +58,9 @@
     </section>
 
     <section id="about">
-      <div class="container about-grid">
-        <img class="avatar" src="images/00_profile.jpg" alt="서연우 프로필 사진" width="160" height="160" align="center" />
+      <div class="container about-grid reveal">
+        <div class="container reveal"></div>
+        <img class="avatar" src="images/00_profile.jpg" alt="서연우 프로필 사진" width="160" height="160" />
         <div>
           <h2>About</h2>
           <p class="about-text1" style="text-align: center;">깔끔한 코드와 효율적인 개발을 지향하는 주니어 개발자 서연우입니다.</p>
@@ -68,7 +71,8 @@
     </section>
 
     <section id="skills">
-      <div class="container">
+      <div class="container about-grid reveal">
+        <div class="container reveal"></div>
         <h2>Skills</h2>
         <ul class="skills-list">
           <li class="python"><img src="images/01_python_logo.png" alt="Python" width="100" height="100" />Python</li>
@@ -82,39 +86,47 @@
     </section>
 
     <section id="projects">
-      <div class="container">
+      <div class="container about-grid reveal">
+        <div class="container reveal"></div>
         <h2>Projects</h2>
         <div id="projects-content" aria-live="polite"></div>
       </div>
     </section>
 
     <section id="contact">
-      <div class="container">
+      <div class="container about-grid reveal">
+        <div class="container reveal"></div>
         <h2>Contact</h2>
         <form id="contact-form" novalidate>
           <div class="field">
             <label for="name">이름</label>
-            <input id="name" name="name" type="text" autocomplete="name" />
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" />
             <p class="error" id="name-error"></p>
           </div>
           <div class="field">
-            <label for="email">E-mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" />
+            <label for="email">이메일</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" />
             <p class="error" id="email-error"></p>
           </div>
           <div class="field">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="5"></textarea>
+            <label for="message">메시지</label>
+            <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
             <p class="error" id="message-error"></p>
           </div>
+
+          <div class="honeypot" aria-hidden="true">
+            <label for="_gotcha">이 칸은 비워 두세요</label>
+            <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
           <button class="btn" type="submit">보내기</button>
-          <p class="form-success" id="form-success"></p>
+          <p class="form-status" id="form-status" aria-live="polite"></p>
         </form>
       </div>
     </section>
   </main>
 
-<footer>
+  <footer>
     <p>&copy; 2026 서연우. All rights reserved.</p>
     <p class="footer-links">
       <a href="https://github.com/nnudev" target="_blank" rel="noopener noreferrer">GitHub</a>
