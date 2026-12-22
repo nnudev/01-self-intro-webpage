@@ -59,13 +59,6 @@
 └── README.md
 ```
 
-## 구현하며 정리한 개념
-
-- **시맨틱 태그**: `header`/`nav`/`main`/`section`/`footer`로 문서의 역할을 드러내 스크린 리더와 검색 엔진이 구조를 이해하게 했습니다.
-- **Flexbox vs Grid**: 한 방향 나열(내비게이션, 스킬 아이콘)은 Flexbox, 행과 열이 있는 격자(프로젝트 카드, `auto-fit`/`minmax`)는 Grid를 사용했습니다.
-- **DOM과 이벤트**: `querySelector`로 요소를 선택하고 `addEventListener`로 연결합니다. 동적으로 다시 그려지는 재시도 버튼은 부모에 이벤트 위임을 사용했습니다.
-- **비동기 처리**: `fetch`와 `async/await`, `try/catch`로 로딩/성공/실패를 상태로 관리합니다.
-
 ## 알아 둘 점
 
 - GitHub API는 인증 없이 시간당 60회로 제한됩니다. 짧은 시간에 반복 새로고침하면 403이 발생하며, 이 경우 에러 UI가 표시됩니다.
@@ -80,7 +73,7 @@
 
 ## 동작 확인 기록
 
-확인 환경: Chrome <버전>, Windows, Live Server와 배포 URL에서 각각 확인 (<날짜>)
+확인 환경: Chrome 159.0.8154.113, Windows, Live Server와 배포 URL에서 각각 확인 (2026.12.22)
 
 | 기능 | 확인 방법 | 기대 결과 | 결과 | 관련 코드 |
 |---|---|---|---|---|
@@ -92,3 +85,98 @@
 | 다크 모드 유지 | 🌙 클릭 후 새로고침 | 선택한 테마가 유지됨 | ✅ | `applyTheme`, `localStorage` |
 | 폼 검증 | 빈 폼 / 잘못된 이메일로 제출 | 필드별 에러 문구, 첫 오류 필드에 포커스 | ✅ | `handleFormSubmit` |
 | GitHub 상태 UI | 정상 / 없는 사용자명 / 오프라인 | 카드 · 404 메시지 · 에러와 재시도 버튼 | ✅ | `loadRepos`, `views` |
+| 프로젝트 필터링 | 언어 버튼 클릭 | 해당 언어 카드만 남고 버튼이 강조됨 | ✅ | `getVisibleRepos`, `renderFilters` |
+| 타이핑 효과 | 새로고침 | Hero 문구가 한 글자씩 나타남 | ✅ | `startTyping` |
+| 폼 전송 | 정상 입력으로 제출 | 성공 문구가 뜨고 메일이 도착함 | ✅ | `sendForm` (EmailJS) |
+
+### 콘솔 확인 로그
+
+**스크롤 기준값 (60px / 300px)**
+```text
+(index)  scrollY  navScrolled  scrollTopVisible
+0        0        false        false
+1        100      true         false
+2        400      true         true
+```
+
+**햄버거 토글**
+```text
+열림 true "true"
+닫힘 false "false"
+```
+
+**상단 이동 버튼 (600px에서 클릭)**
+```text
+상단 이동 후 scrollY = 0
+```
+
+**스크롤 애니메이션 (새로고침 직후 → 끝까지 스크롤한 뒤)**
+```text
+[스크롤 전]
+(index)  section   revealed
+0        'about'     false
+1        'skills'    false
+2        'projects'  false
+3        'contact'   false
+
+[스크롤 후]
+(index)  section   revealed
+0        'about'     true
+1        'skills'    true
+2        'projects'  true
+3        'contact'   true
+```
+
+## 설계 메모
+- **시맨틱 태그**: `header`/`nav`/`main`/`section`/`footer`로 각각 기능에 따라 구분하였습니다. 사이트 전체의 머리글과 이동 수단은 `header`/`nav`, 주제별 내용은 `section`, 독립적으로 읽히는 카드는 `article`, 마무리 정보는 `footer`로 나눴습니다. 이렇게 하면 스크린 리더와 검색 엔진이 문서의 역할을 구분해서 이해할 수 있습니다. `article`은 이번 코드 구현에는 사용하지 않았습니다.
+- **Flexbox vs Grid**: 한 방향 나열(내비게이션, 스킬 아이콘)은 Flexbox, 행과 열이 있는 격자(프로젝트 카드, `auto-fit`/`minmax`)는 Grid를 사용했습니다.
+- **DOM과 이벤트**: `querySelector`로 요소를 선택하고 `addEventListener`로 연결합니다. 동적으로 다시 그려지는 재시도 버튼은 부모에 이벤트 위임을 사용했습니다.
+- **비동기 처리**: `fetch`와 `async/await`, `try/catch`로 로딩/성공/실패를 상태로 관리합니다.
+
+### 파일 역할
+| 파일 | 책임 |
+|---|---|
+| `index.html` | 문서 구조(시맨틱 마크업), 테마 깜빡임 방지용 초기 스크립트 |
+| `css/style.css` | 변수 기반 테마(`:root`, `[data-theme="dark"]`), 반응형 레이아웃, 전환 효과 |
+| `js/main.js` | 이벤트 연결, 상태 관리(`setState`), 화면 렌더링(`render`), API 호출 |
+
+### 섹션별 시맨틱 태그
+| 영역 | 태그 | 이유 |
+|---|---|---|
+| 상단 | `header` > `nav` | 사이트 머리글과 주 내비게이션 |
+| 본문 | `main` > `section#hero/#about/#skills/#projects/#contact` | 주제별 구획, 앵커 링크 대상 |
+| 프로젝트 카드 | `article` | 독립적으로 의미가 있는 콘텐츠 단위 |
+| 메뉴 | `ul` > `li` > `a` | 이동 링크 목록 |
+| 문의 폼 | `form`, `label[for]`, `input` | 라벨과 입력창을 연결해 접근성 확보 |
+| 하단 | `footer` | 저작권과 소셜 링크 |
+
+### 테마 우선순위
+저장된 사용자 선택(`localStorage`)이 있으면 그것을, 없으면 시스템 설정(`prefers-color-scheme`)을 따르고, 시스템이 다크가 아니면 라이트 모드입니다.
+
+### 폼 검증 시점
+제출을 한 번 시도하기 전에는 조용하고, 시도한 뒤에는 입력할 때마다(`input` 이벤트) 해당 필드만 즉시 다시 검증합니다. 검증이 실패하면 첫 오류 필드로 포커스를 옮깁니다.
+
+### 상태 전환 (GitHub 프로젝트)
+```mermaid
+stateDiagram-v2
+  [*] --> loading
+  loading --> success: 저장소 1개 이상
+  loading --> empty: 저장소 0개
+  loading --> error: 요청 실패
+  error --> loading: 다시 시도 클릭
+  success --> success: 언어 필터 클릭
+```
+`setState`가 상태를 바꾸고 곧바로 `render()`를 호출하며, `views[status]`가 상태에 맞는 HTML을 돌려줍니다.
+
+### 오류 처리 기준
+| 응답 | 사용자 메시지 |
+|---|---|
+| 403 | 요청 한도 초과 (인증 없는 호출은 시간당 60회) |
+| 404 | GitHub 사용자를 찾을 수 없음 |
+| 429 | 요청이 너무 많음 |
+| 5xx | 서버 문제 |
+| 그 외 / 네트워크 단절 | 프로젝트를 불러올 수 없음 (기본 메시지) |
+
+### 선택 이유
+- **`onclick` 대신 `addEventListener`**: 구조(HTML)와 동작(JS)을 분리하고, 이벤트를 한 곳에서 관리하며, 다시 그려지는 요소에도 이벤트 위임으로 대응하기 위해서입니다.
+- **모바일 퍼스트**: 가장 단순한 모바일 레이아웃을 기본으로 두고 큰 화면에서만 `min-width` 규칙을 덧붙이므로, 규칙을 덮어쓰는 일이 줄고 작은 기기에서도 가볍습니다.
