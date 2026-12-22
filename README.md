@@ -77,3 +77,18 @@
 - [x] 폼 실제 전송 (EmailJS)
 - [x] 프로젝트 언어별 필터링
 - [x] Hero 타이핑 효과
+
+## 동작 확인 기록
+
+확인 환경: Chrome <버전>, Windows, Live Server와 배포 URL에서 각각 확인 (<날짜>)
+
+| 기능 | 확인 방법 | 기대 결과 | 결과 | 관련 코드 |
+|---|---|---|---|---|
+| 햄버거 메뉴 | 폭 767px 이하에서 ☰ 클릭, 다시 클릭 | 메뉴가 열리고(`active`), 다시 닫힘, `aria-expanded` 값이 바뀜 | ✅ | `setMenuOpen` |
+| 메뉴 링크 이동 | 모바일에서 메뉴 링크 클릭 | 해당 섹션으로 부드럽게 이동하고 메뉴가 닫힘 | ✅ | CSS `scroll-behavior`, `navLinks.forEach` |
+| 네비 배경 변경 | 스크롤 60px 초과 | `nav`에 `scrolled` 클래스가 붙고 배경이 바뀜 | ✅ | `handleScroll` |
+| 스크롤 탑 버튼 | 스크롤 300px 초과 후 버튼 클릭 | 버튼이 나타나고, 클릭 시 맨 위로 이동 | ✅ | `handleScroll`, `scrollToTop` |
+| 스크롤 애니메이션 | 새로고침 후 아래로 스크롤 | 섹션이 20% 보일 때 `revealed`가 붙으며 나타남 | ✅ | `revealOnScroll` (threshold 0.2) |
+| 다크 모드 유지 | 🌙 클릭 후 새로고침 | 선택한 테마가 유지됨 | ✅ | `applyTheme`, `localStorage` |
+| 폼 검증 | 빈 폼 / 잘못된 이메일로 제출 | 필드별 에러 문구, 첫 오류 필드에 포커스 | ✅ | `handleFormSubmit` |
+| GitHub 상태 UI | 정상 / 없는 사용자명 / 오프라인 | 카드 · 404 메시지 · 에러와 재시도 버튼 | ✅ | `loadRepos`, `views` |
