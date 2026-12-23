@@ -1,6 +1,6 @@
 # 01-self-intro-webpage
 
-순수 HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹 페이지입니다.
+순수 HTML, CSS, JavaScript만으로 만든 반응형 자기소개 웹 사이트입니다.
 외부 라이브러리 없이 "사용자 이벤트 → 상태 변경 → 화면 업데이트" 흐름을 직접 구현했습니다.
 
 - 배포 URL: <https://nnudev.github.io/01-self-intro-webpage/>
